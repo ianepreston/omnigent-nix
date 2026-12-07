@@ -43,6 +43,29 @@ rec {
     wheelSha256 = "d0f85008b89655c2bb18d797d2fa3f96f2ed80f4a3b43b0e8138c6646581e5f6";
   };
 
+  # Rust extension, so one prebuilt abi3 wheel per system: filename tags and
+  # sha256 from upstream's uv.lock.
+  frizbee = {
+    version = "0.13.0";
+    wheels = {
+      x86_64-linux = {
+        python = "cp310";
+        platform = "manylinux_2_17_x86_64.manylinux2014_x86_64";
+        sha256 = "133e329efa57912434c4de0f935158ea69b6c02a2157d5d772b3f8bb45cead76";
+      };
+      aarch64-linux = {
+        python = "cp310";
+        platform = "manylinux_2_17_aarch64.manylinux2014_aarch64";
+        sha256 = "403243e75690aec90b37116bb2e4270c241355ce4a4ef1303f592780df422356";
+      };
+      aarch64-darwin = {
+        python = "cp310";
+        platform = "macosx_11_0_arm64";
+        sha256 = "f2d6325358902642855de5ddeecde150783f33940e97d62ac1b80b578f1ae9da";
+      };
+    };
+  };
+
   # Version-sensitive Python dependencies pinned to the tagged release's
   # uv.lock (sdist sha256; versions and hashes re-synced by
   # `scripts/update-hashes.sh`). nixpkgs-unstable exceeds upstream's compatible

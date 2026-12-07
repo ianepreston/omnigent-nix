@@ -4,6 +4,8 @@
 {
   lib,
   python3,
+  stdenv,
+  autoPatchelfHook,
   callPackage,
   upstream,
   webAssets,
@@ -110,6 +112,28 @@ let
     ];
     pythonImportsCheck = [ "celpy" ];
   };
+
+  # Not in nixpkgs. Installed from the pinned upstream wheel for this system.
+  frizbee =
+    let
+      wheel = upstream.frizbee.wheels.${stdenv.hostPlatform.system};
+    in
+    py.buildPythonPackage {
+      pname = "frizbee";
+      inherit (upstream.frizbee) version;
+      format = "wheel";
+      src = py.fetchPypi {
+        pname = "frizbee";
+        inherit (upstream.frizbee) version;
+        inherit (wheel) python platform sha256;
+        format = "wheel";
+        dist = wheel.python;
+        abi = "abi3";
+      };
+      nativeBuildInputs = lib.optional stdenv.hostPlatform.isLinux autoPatchelfHook;
+      buildInputs = lib.optional stdenv.hostPlatform.isLinux stdenv.cc.cc.lib;
+      pythonImportsCheck = [ "frizbee" ];
+    };
 
   # Both SDK pyprojects cap `hatchling<1.32.0` because 1.32 writes core
   # metadata 2.5, which twine/PyPI do not accept yet. That only matters for
@@ -234,6 +258,7 @@ let
       ++ lib.optionals withKubernetes [ py.kubernetes ]
       ++ [
         cel-python
+        frizbee
         omnigent-client
         omnigent-ui-sdk
       ];
@@ -292,6 +317,8 @@ callPackage ./launchers.nix { } {
     pythonSources = lib.mapAttrs (_: p: p.src) pinned;
     # The pinned cel-python wheel (celPython in source.nix), likewise.
     celPythonSource = cel-python.src;
+    # Likewise for this system's frizbee wheel.
+    frizbeeSource = frizbee.src;
   };
   meta = {
     description = "Declarative agent authoring and runtime framework (server, CLI, host)";

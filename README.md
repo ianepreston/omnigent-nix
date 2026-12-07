@@ -230,13 +230,13 @@ Renovate normally does this for you (see [Automation](#automation)). By hand:
 2. `scripts/update-hashes.sh` (Linux with Nix) regenerates the source hash,
    then re-syncs the pins copied from the new release
    (`scripts/sync-upstream-pins.py`: `commit` from the tag, the pnpm version from
-   `packageManager`, `celPython` and every existing `pythonPins` entry from
+   `packageManager`, `celPython`, `frizbee` and every existing `pythonPins` entry from
    `uv.lock`), then regenerates the pnpm tarball and dependency-store hashes.
    It only updates existing Python pins; whether a package still needs pinning,
    or a new one does, is a judgement call.
 3. `scripts/check-hash-independence.sh <consumer-nixpkgs-rev>` re-fetches every
    fixed-output derivation (source, pnpm dependency store, pinned sdists, the
-   cel-python wheel) with `--rebuild` under this flake's nixpkgs and under the
+   cel-python and frizbee wheels) with `--rebuild` under this flake's nixpkgs and under the
    given revision, and fails on any hash mismatch. Pass the revision your consumer locks, e.g.
    `jq -r '.nodes["nixpkgs-unstable"].locked.rev' ../nixos/flake.lock`. (A plain
    build is not a proof: Nix skips a fixed-output derivation whose output is
