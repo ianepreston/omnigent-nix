@@ -9,6 +9,7 @@ It rewrites, in place:
   * `commit`            -> the commit the `v<version>` tag points at (git ls-remote)
   * `pnpm.version`      -> `packageManager` in upstream's package.json
   * `celPython`         -> version + py3-none-any wheel sha256 from uv.lock
+  * `frizbee`           -> version + per-system abi3 wheel tags and sha256 from uv.lock
   * `pythonPins.<name>` -> version + sdist sha256 from uv.lock
 
 It only updates pins that already exist; deciding *which* Python packages need
@@ -114,6 +115,37 @@ def main() -> None:
         "celPython",
     )
 
+    frizbee = locked("frizbee")
+    text = sub_once(
+        r'(^  frizbee\s*=\s*\{\s*version\s*=\s*")[^"]+(")',
+        lambda mm: mm.group(1) + frizbee["version"] + mm.group(2),
+        text,
+        "frizbee.version",
+    )
+    for system, os_tag, arch in (
+        ("x86_64-linux", "manylinux", "x86_64"),
+        ("aarch64-linux", "manylinux", "aarch64"),
+        ("aarch64-darwin", "macosx", "arm64"),
+    ):
+        found = []
+        for w in frizbee.get("wheels", []):
+            filename = w["url"].rsplit("/", 1)[-1].removesuffix(".whl")
+            python, abi, platform = filename.split("-")[-3:]
+            if abi == "abi3" and platform.startswith(os_tag) and platform.endswith(arch):
+                found.append((python, platform, hexhash(w["hash"])))
+        if len(found) != 1:
+            die(f"expected exactly one abi3 frizbee wheel for {system}")
+        python, platform, sha = found[0]
+        text = sub_once(
+            rf'(\b{system}\s*=\s*\{{\s*python\s*=\s*")[^"]+(";\s*platform\s*=\s*")[^"]+'
+            r'(";\s*sha256\s*=\s*")[0-9a-f]{64}(")',
+            lambda mm: (
+                mm.group(1) + python + mm.group(2) + platform + mm.group(3) + sha + mm.group(4)
+            ),
+            text,
+            f"frizbee.wheels.{system}",
+        )
+
     block = re.search(r"\bpythonPins\s*=\s*\{(.*)\n  \};", text, re.DOTALL)
     if not block:
         die("no pythonPins block")
@@ -139,7 +171,7 @@ def main() -> None:
 
     SOURCE_NIX.write_text(text)
     print(
-        f"synced commit, pnpm, celPython and pythonPins ({', '.join(names)}) to {tag}"
+        f"synced commit, pnpm, celPython, frizbee and pythonPins ({', '.join(names)}) to {tag}"
     )
 
 

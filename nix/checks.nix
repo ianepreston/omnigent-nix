@@ -587,7 +587,7 @@ let
           # The web UI is bundled and served, not the API-only landing page.
           curl -sf http://127.0.0.1:$port/ -o index.html
           grep -qi '<!doctype html' index.html
-          asset=$(grep -o '/assets/[^"]*\.js' index.html | head -1)
+          asset=$(grep -o '/assets/[^"]*\.js' index.html | sed -n 1p)
           test -n "$asset"
           curl -sf "http://127.0.0.1:$port$asset" -o /dev/null
           touch $out

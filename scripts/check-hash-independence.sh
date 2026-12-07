@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prove the fixed-output hashes (upstream source, pnpm dependency store, pinned
-# Python sdists, the cel-python wheel) do not depend on the consumer's nixpkgs
+# Python sdists, the cel-python and frizbee wheels) do not depend on the consumer's nixpkgs
 # revision.
 #
 #   scripts/check-hash-independence.sh [<nixpkgs-rev-or-flake-ref> ...]
@@ -43,6 +43,9 @@ check() { # <label> [extra nix args...]
   nix build "path:$PWD#packages.$system.omnigent.celPythonSource" --no-link "$@" >/dev/null
   nix build "path:$PWD#packages.$system.omnigent.celPythonSource" --no-link --rebuild "$@" >/dev/null
   echo "ok  $label  cel-python wheel (re-fetched, hash matches)"
+  nix build "path:$PWD#packages.$system.omnigent.frizbeeSource" --no-link "$@" >/dev/null
+  nix build "path:$PWD#packages.$system.omnigent.frizbeeSource" --no-link --rebuild "$@" >/dev/null
+  echo "ok  $label  frizbee wheel (re-fetched, hash matches)"
 }
 
 check "own-nixpkgs"
