@@ -288,8 +288,8 @@ it is superseded once the hash fixup commit lands.
      repository too. If that app is unavailable, create a GitHub App owned by
      you with repository permission *Contents: read and write* and install it
      on this repository. Either way, set repository Actions secrets to the
-     app's ID and a private key:
-     `gh secret set RENOVATE_HASHES_APP_ID --body <app-id>` and
+     app's Client ID and a private key:
+     `gh secret set RENOVATE_HASHES_APP_CLIENT_ID --body <client-id>` and
      `gh secret set RENOVATE_HASHES_APP_PRIVATE_KEY < app-private-key.pem`.
      Its push triggers `check` through the normal `pull_request` event.
    * **No secrets (fallback).** The fixup is pushed with `GITHUB_TOKEN` and the
