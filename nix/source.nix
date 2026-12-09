@@ -20,7 +20,7 @@ rec {
     owner = "omnigent-ai";
     repo = "omnigent";
     inherit tag;
-    hash = "sha256-2XiTtYPfe6CkxeKT+NwrLqWF4+f7wfMw7AfZppgVr8I=";
+    hash = "sha256-ozxGut4B+y2DL+SglQlYVAQCnYWXiROL0/ZBoRuBBW8=";
   };
 
   # The exact pnpm upstream pins (`packageManager` in its package.json), fetched
@@ -34,7 +34,7 @@ rec {
 
   # Dependency store for `web` + `web/electron`, from the upstream pnpm
   # lockfile. Shared by the web UI and desktop derivations.
-  pnpmDepsHash = "sha256-9bfVOyDef8YHlpRqT3cDFsKpkWJR+7ZkJF2IBaUHOwQ=";
+  pnpmDepsHash = "sha256-oHTkzVtrPSzZkCfQHP9yNHDO1RlCaogBtcisz2+U1Qw=";
 
   # Source-pinned PyPI-only dependencies absent from nixpkgs.
   celPython = {
