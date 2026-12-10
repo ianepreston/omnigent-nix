@@ -25,9 +25,9 @@ name: check
 # comment; Renovate's github-actions manager bumps both (renovate.json holds
 # them for 7 days). A tag can be repointed by the action's owner; a SHA can't.
 #
-# Renovate omnigent PRs: the first run on a Renovate commit fails on the stale
-# fixed-output hash; renovate-hashes.yml pushes the regenerated hashes and this
-# workflow runs again on that commit (see the token notes there).
+# Renovate omnigent PRs: lint explicitly requires the hash workflow's fixup for
+# the current nix/source.nix before auto-merge can proceed. A stale fixed-output
+# hash alone is not a safe gate: Nix may reuse an already-valid store path.
 on:
   push:
     branches: [main]
@@ -48,6 +48,29 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+      # Fail a required job, rather than skipping it (skips count as success).
+      # Use the actual PR head, not checkout's synthetic merge commit. The
+      # workflow_dispatch fallback also needs this guard on Renovate branches.
+      - name: Require hash fixup for Renovate upstream updates
+        if: startsWith(github.head_ref || github.ref_name, 'renovate/')
+        env:
+          BASE_REV: ${{ github.event.pull_request.base.sha || format('origin/{0}', github.event.repository.default_branch) }}
+          HEAD_REV: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet "$BASE_REV...$HEAD_REV" -- nix/source.nix; then
+            echo "upstream pin unchanged; no hash fixup needed"
+            exit 0
+          fi
+          fixup=$(git log -1 --format=%H \
+            --grep='^chore(deps): regenerate fixed-output hashes$' "$BASE_REV..$HEAD_REV")
+          if [ -z "$fixup" ] || \
+             [ "$(git show -s --format=%ae "$fixup")" != 'omnigent-nix-hash-regen@users.noreply.github.com' ] || \
+             ! git diff --quiet "$fixup" "$HEAD_REV" -- nix/source.nix; then
+            echo "::error::Waiting for renovate-hashes.yml to verify and commit hashes and pins for the current nix/source.nix"
+            exit 1
+          fi
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
         with:
