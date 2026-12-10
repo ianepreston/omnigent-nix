@@ -23,10 +23,6 @@ stdenv.mkDerivation (finalAttrs: {
 
   patches = [
     ./patches/desktop-nix.patch
-    # Upstream bug, not Nix-specific: the update overlay can be resized to 0px
-    # tall, which aborts Electron on Wayland at launch (GNOME/mutter). Drop
-    # once upstream clamps the height itself.
-    ./patches/desktop-overlay-min-height.patch
   ];
 
   nativeBuildInputs = [
