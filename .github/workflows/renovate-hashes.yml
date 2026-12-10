@@ -7,7 +7,8 @@ name: renovate hashes
 # This job runs scripts/update-hashes.sh on the branch (regenerates the source,
 # pnpm and pnpm-store hashes and re-syncs the lockfile pins), proves the result
 # is independent of nixpkgs with scripts/check-hash-independence.sh, and pushes
-# a fixup commit. check.yml then builds and tests that commit.
+# a fixup commit (even if verification changes nothing). check.yml requires
+# that checkpoint for the current nix/source.nix, then builds and tests it.
 #
 # Branches that don't touch nix/source.nix (lock file maintenance, GitHub
 # Actions bumps) are skipped: the fixed-output hashes are nixpkgs-independent
@@ -108,13 +109,13 @@ jobs:
           set -euo pipefail
           if git diff --quiet; then
             echo "hashes and pins already match the pinned release"
-            echo "pushed=false" >> "$GITHUB_OUTPUT"
-            exit 0
           fi
           git --no-pager diff
           git config user.name "omnigent-nix hash regen"
           git config user.email "omnigent-nix-hash-regen@users.noreply.github.com"
-          git commit --all --message "chore(deps): regenerate fixed-output hashes"
+          # Even a no-op verification needs a checkpoint for check.yml's
+          # required guard; otherwise the raw Renovate commit stays blocked.
+          git commit --allow-empty --all --message "chore(deps): regenerate fixed-output hashes"
           git push origin "HEAD:$BRANCH"
           echo "pushed=true" >> "$GITHUB_OUTPUT"
       - name: Dispatch check on the fixup (GITHUB_TOKEN fallback)

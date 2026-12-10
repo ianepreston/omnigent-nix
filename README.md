@@ -247,7 +247,9 @@ Renovate normally does this for you (see [Automation](#automation)). By hand:
 
 [Renovate](https://docs.renovatebot.com/) (`renovate.json`) and GitHub Actions
 (`.github/workflows/`) keep the flake current; every update arrives as a PR that
-CI has built and tested, and a human merges it. Nothing auto-merges.
+GitHub auto-merges after the required `lint and evaluate` and
+`build x86_64-linux` checks pass. This covers upstream releases, weekly flake
+lock maintenance, and grouped GitHub Actions updates.
 
 | What | How | Cadence |
 | --- | --- | --- |
@@ -271,8 +273,9 @@ CI has built and tested, and a human merges it. Nothing auto-merges.
 No check is a NixOS VM test today; KVM is enabled on the x86_64-linux runner so
 one added later runs there (GitHub's arm64 runners have no usable `/dev/kvm`). Substitution is plain cache.nixos.org (no extra cache).
 
-The first `check` run on a fresh omnigent PR fails on the stale source hash;
-it is superseded once the hash fixup commit lands.
+On an upstream Omnigent PR, required lint fails until the hash workflow has
+pushed a fixup matching the current `nix/source.nix`, even if verification
+changes nothing. CI then checks that commit before GitHub auto-merges the PR.
 
 ### One-time setup
 
@@ -296,12 +299,14 @@ it is superseded once the hash fixup commit lands.
      job then dispatches `check.yml` on the branch (`workflow_dispatch` is the
      one event `GITHUB_TOKEN` may start). The workflow requests the
      `contents: write` and `actions: write` it needs itself.
-4. Optional: protect `main` and require the `build x86_64-linux` and
-   `lint and evaluate` checks.
+4. Enable **Allow auto-merge** in repository settings, protect `main`, and
+   require the `build x86_64-linux` and `lint and evaluate` checks.
 
 The fixup commit's author (`omnigent-nix-hash-regen@users.noreply.github.com`)
-is listed in `gitIgnoredAuthors`, so Renovate keeps rebasing the PR onto newer
-releases instead of treating it as human-edited.
+is listed in `gitIgnoredAuthors`, so Renovate keeps updating the PR for newer
+releases instead of treating it as human-edited. `rebaseWhen: "conflicted"`
+preserves the fixup when unrelated PRs merge; branch protection does not require
+the PR to be up to date with `main`.
 
 ### Running it by hand
 
