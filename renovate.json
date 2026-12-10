@@ -13,6 +13,7 @@
   "automerge": true,
   "automergeType": "pr",
   "platformAutomerge": true,
+  "rebaseWhen": "conflicted",
   "labels": [
     "dependencies"
   ],
