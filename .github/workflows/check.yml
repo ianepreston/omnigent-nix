@@ -143,3 +143,44 @@ jobs:
             nix build --no-update-lock-file --no-link --print-build-logs ".#checks.$SYSTEM.$attr"
             echo "::endgroup::"
           done
+
+  # GitHub sends "workflow run failed" mail only to the run's actor, which on a
+  # Renovate PR is renovate[bot] or the hash-regen app, so a broken Renovate PR
+  # would otherwise fail silently. An @-mention in a PR comment notifies the
+  # owner. Each failed run posts a new comment (editing a comment does not
+  # re-notify) and deletes the earlier ones carrying the marker, so the PR
+  # holds at most one, pointing at the latest failure.
+  #
+  # failure() only sees required failures: the advisory build legs have
+  # continue-on-error, and a run cancelled by a newer push is not a failure.
+  # Fork PRs get a read-only token, so they are excluded explicitly; Renovate
+  # and the hash-regen app push same-repo branches.
+  notify-failure:
+    name: notify owner of failure
+    needs: [lint, build]
+    if: >-
+      failure()
+      && github.event_name == 'pull_request'
+      && startsWith(github.head_ref, 'renovate/')
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Comment on the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          marker='<!-- ci-failure-notify -->'
+          gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | contains(\"$marker\"))) | .id" \
+            | while read -r id; do
+                gh api --method DELETE "repos/$GITHUB_REPOSITORY/issues/comments/$id"
+              done
+          printf '%s\n@ianepreston the check workflow failed on %s: %s\n' "$marker" "$SHA" "$RUN_URL" \
+            | gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file -
