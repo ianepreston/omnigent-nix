@@ -10,11 +10,11 @@
 { fetchFromGitHub }:
 rec {
   # renovate: datasource=github-tags depName=omnigent-ai/omnigent versioning=pep440
-  version = "0.25.0";
+  version = "0.26.0";
   tag = "v${version}";
   # Commit the tag points at. Injected into the build metadata instead of
   # running `git rev-parse` (there is no .git in the Nix sandbox).
-  commit = "19841e21189790ff0b3608f6c4d9d3366e3be7ee";
+  commit = "b966114f344ebe80bc5d5315fbd42f97a2571905";
 
   src = fetchFromGitHub {
     owner = "omnigent-ai";
