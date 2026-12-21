@@ -551,6 +551,20 @@ let
       touch $out
     '';
 
+    # The runner's file panel runs `python3 -I -c <stdlib script>` resolved on
+    # the PATH the host launcher sets. That python3 must exist, and must not
+    # expose Omnigent's own packages to the agent processes that share the PATH.
+    host-path-python3 = pkgs.runCommand "omnigent-host-path-python3" { } ''
+      hostPath=$(sed -n 's/^os.environ\["PATH"\] = "\([^"]*\):".*/\1/p' ${p.omnigent-host}/bin/omnigent)
+      test -n "$hostPath"
+      env -i PATH="$hostPath" python3 -I -c 'import os, json; print(json.dumps(os.listdir(".")))'
+      if env -i PATH="$hostPath" python3 -I -c 'import omnigent' 2>/dev/null; then
+        echo "python3 on the host PATH imports omnigent" >&2
+        exit 1
+      fi
+      touch $out
+    '';
+
     # omnigent-client imports omnigent at runtime, so the metadata back-edge
     # we removed is only valid inside this single closure.
     client-needs-omnigent = pkgs.runCommand "omnigent-client-needs-omnigent" { } ''
