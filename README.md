@@ -182,6 +182,10 @@ npm-based installer. Run a host once by hand with
   The `bin/` entry points therefore run on a `python3.withPackages` interpreter
   that sees the whole closure itself, with no `PYTHONPATH` leaking into the
   subprocesses agents launch (`checks.*.child-interpreter`).
+* **`python3` on the host `PATH`.** The runner serves the file panel by running
+  stdlib-only `python3 -I -c …` scripts found on `PATH`, so `omnigent-host`
+  puts the bare interpreter behind that environment (no Omnigent packages) on
+  its `PATH` (`checks.*.host-path-python3`).
 * **Web UI.** `pnpm` — pinned to the exact version upstream's `packageManager` names, from the npm registry, not nixpkgs' pnpm, so the dependency-store hash does not vary with the consumer's nixpkgs — installs upstream's locked workspace
   offline (`fetchPnpmDeps`); Vite builds the SPA, which is then bundled with
   `OMNIGENT_SKIP_WEB_UI=true` for the Python phase.
