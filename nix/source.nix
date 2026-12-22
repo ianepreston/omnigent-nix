@@ -10,17 +10,17 @@
 { fetchFromGitHub }:
 rec {
   # renovate: datasource=github-tags depName=omnigent-ai/omnigent versioning=pep440
-  version = "0.26.0";
+  version = "0.27.0";
   tag = "v${version}";
   # Commit the tag points at. Injected into the build metadata instead of
   # running `git rev-parse` (there is no .git in the Nix sandbox).
-  commit = "b966114f344ebe80bc5d5315fbd42f97a2571905";
+  commit = "243ad3ceda26e43f6de6c960dba7e2333c029199";
 
   src = fetchFromGitHub {
     owner = "omnigent-ai";
     repo = "omnigent";
     inherit tag;
-    hash = "sha256-TnOSa2d3bidKvbU9LxCJ/ywSngJ7yQPFI7UymzyXrkA=";
+    hash = "sha256-obF7coSA137GovA86ai7rMkEGYDzccyBUW5+rK/KKk8=";
   };
 
   # The exact pnpm upstream pins (`packageManager` in its package.json), fetched
@@ -34,7 +34,7 @@ rec {
 
   # Dependency store for `web` + `web/electron`, from the upstream pnpm
   # lockfile. Shared by the web UI and desktop derivations.
-  pnpmDepsHash = "sha256-9JHPzTMZ9J1phO7mKsxkPd9lCnclfb69tRA7ZYMEvLU=";
+  pnpmDepsHash = "sha256-xom6nnxVQec/QqGzvpZ5oGQ0pR6jLAZ74n4BfdvVAKY=";
 
   # Source-pinned PyPI-only dependencies absent from nixpkgs.
   celPython = {
