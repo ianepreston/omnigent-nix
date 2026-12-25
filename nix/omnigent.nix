@@ -195,7 +195,15 @@ let
     # The flake's own lock is slightly older, so relax only omnigent's direct
     # metadata requirement instead of pinning certifi and changing the hashes
     # of its many reverse dependencies.
-    pythonRelaxDeps = [ "certifi" ];
+    #
+    # python-dateutil is relaxed for the opposite reason: nixpkgs moved to 4.0
+    # while upstream still declares `<3`. Omnigent only uses `dateutil.rrule`
+    # (including the iterator internals in `_bounded_rrule.py`), which imports
+    # and iterates correctly on 4.0. Drop this once upstream widens the bound.
+    pythonRelaxDeps = [
+      "certifi"
+      "python-dateutil"
+    ];
 
     # Phase split: the web UI is built offline by `webAssets`; the Python phase
     # must not try to run pnpm.
